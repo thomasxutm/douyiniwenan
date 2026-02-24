@@ -157,9 +157,14 @@ async def download_video(url: str, filename: str = "video.mp4"):
 
 def main():
     """启动服务"""
+    import sys
+    if sys.platform == "win32":
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
     port = int(os.getenv("PORT", "8080"))
-    print(f"🚀 启动文案提取器 WebUI: http://localhost:{port}")
-    print(f"📝 API_KEY 配置状态: {'已配置' if os.getenv('API_KEY') else '未配置'}")
+    print(f"启动文案提取器 WebUI: http://localhost:{port}")
+    print(f"API_KEY 配置状态: {'已配置' if os.getenv('API_KEY') else '未配置'}")
     uvicorn.run(app, host="0.0.0.0", port=port)
 
 

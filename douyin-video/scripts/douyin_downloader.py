@@ -57,6 +57,18 @@ check_dependencies()
 import requests
 import ffmpeg
 
+# 配置 FFmpeg 路径 (Windows)
+import os
+import shutil
+FFMPEG_PATH = None
+FFPROBE_PATH = None
+
+if sys.platform == "win32":
+    ffmpeg_path = r"C:\Users\tommy\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin\ffmpeg.exe"
+    if os.path.exists(ffmpeg_path):
+        FFMPEG_PATH = ffmpeg_path
+        FFPROBE_PATH = ffmpeg_path.replace("ffmpeg.exe", "ffprobe.exe")
+
 # 请求头，模拟移动端访问
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/121.0.2277.107 Version/17.0 Mobile/15E148 Safari/604.1'
@@ -175,11 +187,16 @@ class DouyinProcessor:
         if show_progress:
             print("正在提取音频...")
         try:
+            # 使用自定义 FFmpeg 路径
+            cmd_kwargs = {}
+            if FFMPEG_PATH:
+                cmd_kwargs['cmd'] = FFMPEG_PATH
+
             (
                 ffmpeg
                 .input(str(video_path))
                 .output(str(audio_path), acodec='libmp3lame', q=0)
-                .run(capture_stdout=True, capture_stderr=True, overwrite_output=True)
+                .run(capture_stdout=True, capture_stderr=True, overwrite_output=True, **cmd_kwargs)
             )
             if show_progress:
                 print(f"音频提取完成: {audio_path}")
@@ -190,7 +207,12 @@ class DouyinProcessor:
     def get_audio_info(self, audio_path: Path) -> dict:
         """获取音频文件信息（时长和大小）"""
         try:
-            probe = ffmpeg.probe(str(audio_path))
+            # 使用自定义 FFprobe 路径
+            cmd_kwargs = {}
+            if FFPROBE_PATH:
+                cmd_kwargs['cmd'] = FFPROBE_PATH
+
+            probe = ffmpeg.probe(str(audio_path), **cmd_kwargs)
             duration = float(probe['format'].get('duration', 0))
             size = audio_path.stat().st_size
             return {'duration': duration, 'size': size}
@@ -227,11 +249,16 @@ class DouyinProcessor:
             segment_path = self.temp_dir / f"segment_{segment_index}.mp3"
 
             try:
+                # 使用自定义 FFmpeg 路径
+                cmd_kwargs = {}
+                if FFMPEG_PATH:
+                    cmd_kwargs['cmd'] = FFMPEG_PATH
+
                 (
                     ffmpeg
                     .input(str(audio_path), ss=current_time, t=segment_duration)
                     .output(str(segment_path), acodec='libmp3lame', q=0)
-                    .run(capture_stdout=True, capture_stderr=True, overwrite_output=True)
+                    .run(capture_stdout=True, capture_stderr=True, overwrite_output=True, **cmd_kwargs)
                 )
                 segments.append(segment_path)
 
