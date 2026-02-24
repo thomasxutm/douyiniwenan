@@ -39,3 +39,6 @@ Issues = "https://github.com/yzfly/douyin-mcp-server/issues"
 
 [project.scripts]
 douyin-mcp-server = "douyin_mcp_server.server:main"
+
+# Vercel entrypoint
+app = "web.app:app"
